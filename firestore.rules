@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function currentUserRole() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : null;
+    }
+
+    function isNgo() {
+      return signedIn() && currentUserRole() == 'ngo';
+    }
+
+    function isVolunteer() {
+      return signedIn() && currentUserRole() == 'volunteer';
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    match /tasks/{taskId} {
+      allow read: if true;
+
+      allow create: if isNgo()
+        && request.resource.data.createdBy == request.auth.uid;
+
+      allow update: if
+        (
+          isNgo()
+          && resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdBy == resource.data.createdBy
+        )
+        ||
+        (
+          isVolunteer()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applicants', 'applicationsUpdatedAt'])
+          && request.resource.data.applicants.hasAny([request.auth.uid])
+        )
+        ||
+        (
+          isVolunteer()
+          && resource.data.assignedVolunteers.hasAny([request.auth.uid])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'completedAt', 'completedBy'])
+          && request.resource.data.completedBy == request.auth.uid
+        );
+
+      allow delete: if isNgo() && resource.data.createdBy == request.auth.uid;
+    }
+  }
+}
