@@ -52,6 +52,15 @@ export function AuthProvider({ children }) {
 
       try {
         const profile = await getUserProfile(firebaseUser);
+        
+        if (profile?.status === 'banned') {
+          clearCachedProfile();
+          await signOut(auth);
+          setUserProfile(null);
+          setLoading(false);
+          return;
+        }
+
         if (profile) {
           setUserProfile(profile);
           writeCachedProfile(profile);
@@ -81,6 +90,14 @@ export function AuthProvider({ children }) {
     if (!user) return null;
     try {
       const profile = await getUserProfile(user);
+      
+      if (profile?.status === 'banned') {
+        clearCachedProfile();
+        await signOut(auth);
+        setUserProfile(null);
+        return null;
+      }
+
       if (profile) {
         setUserProfile(profile);
         writeCachedProfile(profile);

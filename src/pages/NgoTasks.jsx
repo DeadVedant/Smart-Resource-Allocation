@@ -174,7 +174,7 @@ export default function NgoTasks() {
                     onClick={() => navigate(`/ngo/ai-match/${task.id}`)}
                     className="flex items-center gap-1.5 px-2.5 py-1.5 bg-purple-600/20 text-purple-400 rounded-lg text-xs hover:bg-purple-600/30 transition-all"
                   >
-                    <Zap size={12} /> AI
+                    <Zap size={12} /> AI Suggestions
                   </button>
                   <select
                     value={task.status}
@@ -222,7 +222,7 @@ export default function NgoTasks() {
               <div className="text-center py-8 text-white/30">
                 <Users size={32} className="mx-auto mb-3 opacity-30" />
                 <p className="text-sm">No applicants yet.</p>
-                <p className="text-xs mt-1">Use AI Match to find best volunteers.</p>
+                <p className="text-xs mt-1">Use AI Suggestions to find best volunteers.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -266,7 +266,7 @@ export default function NgoTasks() {
               }}
               className="w-full mt-4 py-2.5 flex items-center justify-center gap-2 bg-purple-600/20 border border-purple-500/20 text-purple-400 rounded-xl text-sm hover:bg-purple-600/30 transition-all"
             >
-              <Zap size={14} /> Use AI to Find Best Matches
+              <Zap size={14} /> Get Smart Recommendations
             </button>
           </div>
         </div>

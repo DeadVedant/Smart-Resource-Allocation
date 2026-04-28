@@ -50,15 +50,25 @@ export async function getVolunteerMatches(task, volunteers) {
 
   const candidateVolunteers = (Array.isArray(volunteers) ? volunteers : [])
     .filter((volunteer) => volunteer?.id)
-    .map((volunteer) => ({
-      id: volunteer.id,
-      name: volunteer.name || 'Unknown volunteer',
-      skills: volunteer.skills || [],
-      location: volunteer.location || 'Unknown',
-      availability: Boolean(volunteer.availability),
-      completedTasks: volunteer.completedTasks || 0,
-      impactHours: volunteer.impactHours || 0,
-    }));
+    .map((volunteer) => {
+      const completedTasks = volunteer.completedTasks || 0;
+      const assignedTasks = volunteer.assignedTasks || 0;
+      let reliabilityScore = 'New';
+      if (assignedTasks > 0) {
+        reliabilityScore = `${Math.round((completedTasks / assignedTasks) * 100)}%`;
+      }
+      return {
+        id: volunteer.id,
+        name: volunteer.name || 'Unknown volunteer',
+        skills: volunteer.skills || [],
+        location: volunteer.location || 'Unknown',
+        availability: Boolean(volunteer.availability),
+        completedTasks,
+        assignedTasks,
+        reliabilityScore,
+        impactHours: volunteer.impactHours || 0,
+      };
+    });
 
   const ai = new GoogleGenAI({ apiKey });
 
@@ -77,12 +87,13 @@ AVAILABLE VOLUNTEERS
 ${JSON.stringify(candidateVolunteers, null, 2)}
 
 Instructions:
-- Match based on skills, location, availability, urgency, and volunteer track record.
-- Prefer available volunteers.
+- Match based on skills, location, availability, urgency, and reliability score.
+- Prefer available volunteers and those with high reliability.
 - For high urgency tasks, weigh location more heavily.
-- If no perfect match exists, include fallback matches.
+- Consider trade-offs explicitly (e.g., lower skill match but higher reliability, or perfect skill match but unproven/new).
+- If no perfect match exists, you MUST return the best possible fallback matches.
 - Return up to 3 volunteers.
-- Each reason must be exactly 1 sentence.
+- Each reason must be exactly 1 sentence and MUST explain the trade-offs considered.
 - Each draftMessage must be exactly 2 sentences.
 `;
 

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import NotificationsBell from './NotificationsBell';
 import { useAuth } from '../hooks/useAuth';
@@ -12,11 +13,13 @@ export default function Layout({ children }) {
         {/* Top bar */}
         <div className="sticky top-0 z-30 h-14 bg-gray-950/80 backdrop-blur-sm border-b border-white/5 flex items-center justify-end px-4 sm:px-6 gap-3">
           <NotificationsBell />
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center">
-            <span className="text-sm font-bold text-emerald-400">
-              {userProfile?.name?.[0]?.toUpperCase() || '?'}
-            </span>
-          </div>
+          <Link to="/profile" className="block hover:opacity-80 transition-opacity">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center">
+              <span className="text-sm font-bold text-emerald-400">
+                {userProfile?.name?.[0]?.toUpperCase() || '?'}
+              </span>
+            </div>
+          </Link>
         </div>
 
         {/* Page content */}

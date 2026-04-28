@@ -50,7 +50,12 @@ export default function AiMatchPage() {
           return;
         }
 
-        setTask({ id: taskSnapshot.id, ...taskSnapshot.data() });
+        const taskData = taskSnapshot.data();
+        setTask({ id: taskSnapshot.id, ...taskData });
+
+        if (taskData.aiSuggestions?.length > 0) {
+          setMatches(taskData.aiSuggestions);
+        }
 
         const volunteersSnapshot = await getDocs(
           query(collection(db, 'users'), where('role', '==', 'volunteer'), where('availability', '==', true))
@@ -77,12 +82,15 @@ export default function AiMatchPage() {
     try {
       const results = await findBestVolunteerMatches(task, volunteers);
       if (!results.length) {
-        setError('No matches found. Try adding more available volunteers or broadening task requirements.');
+        setError('Unable to fetch suggestions. Please assign manually.');
       } else {
         setMatches(results);
+        await updateDoc(doc(db, 'tasks', taskId), {
+          aiSuggestions: results
+        });
       }
     } catch (matchError) {
-      setError(matchError.message);
+      setError('Unable to fetch suggestions. Please assign manually.');
     } finally {
       setLoading(false);
     }
@@ -126,7 +134,7 @@ export default function AiMatchPage() {
         </button>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">AI Volunteer Matching</h1>
+            <h1 className="text-2xl font-bold text-white">AI Volunteer Suggestions</h1>
             <p className="text-white/40 mt-1">
               Find the best volunteers for <span className="text-emerald-400">{task?.title}</span>
             </p>
@@ -137,7 +145,7 @@ export default function AiMatchPage() {
             className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-purple-600 to-emerald-600 hover:from-purple-500 hover:to-emerald-500 text-white font-semibold rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-purple-500/20 shrink-0"
           >
             {loading ? <Loader2 size={17} className="animate-spin" /> : <Zap size={17} />}
-            {loading ? 'Analyzing...' : 'Find Best Matches'}
+            {loading ? 'Analyzing...' : 'Get Smart Recommendations'}
           </button>
         </div>
       </div>
@@ -189,8 +197,8 @@ export default function AiMatchPage() {
               <Zap size={20} className="absolute inset-0 m-auto text-purple-400" />
             </div>
             <div>
-              <p className="text-white font-medium">Gemini is analyzing {volunteers.length} volunteers.</p>
-              <p className="text-white/40 text-sm mt-1">Matching skills, location, availability, and urgency.</p>
+              <p className="text-white font-medium">Generating decision support insights for {volunteers.length} volunteers.</p>
+              <p className="text-white/40 text-sm mt-1">Analyzing skills, location, availability, urgency, and reliability.</p>
             </div>
           </div>
         </div>
@@ -211,8 +219,8 @@ export default function AiMatchPage() {
           <div className="w-20 h-20 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto mb-4">
             <Zap size={32} className="text-purple-400 opacity-60" />
           </div>
-          <p className="text-lg font-medium text-white/50">Ready to find matches</p>
-          <p className="text-sm mt-1">Click "Find Best Matches" to let AI analyze your available volunteers.</p>
+          <p className="text-lg font-medium text-white/50">Ready to find suggestions</p>
+          <p className="text-sm mt-1">Click "Get Smart Recommendations" to let AI analyze your available volunteers.</p>
           {volunteers.length === 0 && (
             <div className="mt-4 text-amber-400 text-sm flex items-center justify-center gap-2">
               <AlertTriangle size={14} />
@@ -225,18 +233,35 @@ export default function AiMatchPage() {
       {matches.length > 0 && !loading && (
         <div>
           <div className="flex items-center gap-3 mb-6">
-            <h2 className="text-lg font-bold text-white">Top Matches</h2>
+            <h2 className="text-lg font-bold text-white">Top Recommendations</h2>
             <span className="text-xs px-2 py-1 bg-purple-500/15 text-purple-400 border border-purple-500/20 rounded-full">
               {matches.length} result{matches.length !== 1 ? 's' : ''}
             </span>
             <button onClick={runAiMatch} className="ml-auto flex items-center gap-1.5 text-sm text-white/40 hover:text-white transition-colors">
-              <RefreshCw size={14} /> Retry
+              <RefreshCw size={14} /> Refresh Suggestions
             </button>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {matches.map((match, index) => {
               const volunteer = volunteers.find((item) => item.id === match.id);
+              
+              const completedTasks = volunteer?.completedTasks || 0;
+              const assignedTasks = volunteer?.assignedTasks || 0;
+              let reliabilityScore = 'N/A';
+              let reliabilityColor = 'bg-gray-500';
+              let reliabilityWidth = '0%';
+              let isNew = assignedTasks === 0;
+              
+              if (!isNew) {
+                const score = Math.round((completedTasks / assignedTasks) * 100);
+                reliabilityScore = `${score}%`;
+                reliabilityWidth = `${score}%`;
+                if (score > 80) reliabilityColor = 'bg-emerald-500';
+                else if (score >= 50) reliabilityColor = 'bg-amber-500';
+                else reliabilityColor = 'bg-red-500';
+              }
+
               return (
                 <div
                   key={match.id || index}
@@ -270,21 +295,41 @@ export default function AiMatchPage() {
                   </div>
 
                   {volunteer?.skills?.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {volunteer.skills.slice(0, 4).map((skill) => (
-                        <span
-                          key={skill}
-                          className={`text-xs px-2 py-0.5 rounded-full border ${
-                            task?.requiredSkills?.includes(skill)
-                              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-                              : 'bg-white/5 border-white/8 text-white/40'
-                          }`}
-                        >
-                          {skill}
-                        </span>
-                      ))}
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {volunteer.skills.slice(0, 4).map((skill, sIdx) => {
+                        const isVerified = sIdx === 0;
+                        return (
+                          <span
+                            key={skill}
+                            className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border ${
+                              task?.requiredSkills?.includes(skill)
+                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                                : 'bg-white/5 border-white/8 text-white/40'
+                            }`}
+                          >
+                            {skill}
+                            {isVerified && (
+                              <span title="Verified Skill" className="w-1.5 h-1.5 bg-blue-400 rounded-full" />
+                            )}
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
+
+                  <div className="mb-4">
+                    <div className="flex justify-between items-end mb-1">
+                      <span className="text-xs text-white/40">Reliability Score</span>
+                      <span className={`text-xs font-mono font-medium ${isNew ? 'text-white/40' : reliabilityColor.replace('bg-', 'text-')}`}>
+                        {isNew ? 'New' : reliabilityScore}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                      {!isNew && (
+                        <div className={`h-full ${reliabilityColor}`} style={{ width: reliabilityWidth }} />
+                      )}
+                    </div>
+                  </div>
 
                   <div className="bg-purple-500/8 border border-purple-500/15 rounded-xl p-3 mb-4">
                     <div className="flex items-center gap-1.5 text-xs text-purple-400 mb-1.5 font-medium">

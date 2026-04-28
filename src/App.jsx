@@ -7,12 +7,13 @@ const AuthPage = lazy(() => import('./pages/AuthPage'));
 const RootRedirect = lazy(() => import('./pages/RootRedirect'));
 const VolunteerDashboard = lazy(() => import('./pages/VolunteerDashboard'));
 const VolunteerTasks = lazy(() => import('./pages/VolunteerTasks'));
-const VolunteerProfile = lazy(() => import('./pages/VolunteerProfile'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const NgoDashboard = lazy(() => import('./pages/NgoDashboard'));
 const NgoTasks = lazy(() => import('./pages/NgoTasks'));
 const NgoVolunteers = lazy(() => import('./pages/NgoVolunteers'));
 const AiMatchPage = lazy(() => import('./pages/AiMatchPage'));
 const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const AdminUsers = lazy(() => import('./pages/AdminUsers'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function LoadingScreen() {
@@ -57,8 +58,9 @@ export default function App() {
           <Route path="/volunteer/tasks" element={
             <ProtectedRoute roles={['volunteer']}><VolunteerTasks /></ProtectedRoute>
           } />
-          <Route path="/volunteer/profile" element={
-            <ProtectedRoute roles={['volunteer']}><VolunteerProfile /></ProtectedRoute>
+
+          <Route path="/profile" element={
+            <ProtectedRoute><ProfilePage /></ProtectedRoute>
           } />
 
           <Route path="/ngo" element={
@@ -76,6 +78,9 @@ export default function App() {
 
           <Route path="/admin" element={
             <ProtectedRoute roles={['admin']}><AdminPanel /></ProtectedRoute>
+          } />
+          <Route path="/admin/users" element={
+            <ProtectedRoute roles={['admin']}><AdminUsers /></ProtectedRoute>
           } />
 
           <Route path="*" element={<NotFound />} />

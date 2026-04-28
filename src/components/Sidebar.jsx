@@ -9,7 +9,7 @@ import { useState } from 'react';
 const volunteerNav = [
   { to: '/volunteer', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/volunteer/tasks', label: 'Browse Tasks', icon: ListTodo },
-  { to: '/volunteer/profile', label: 'My Profile', icon: User },
+  { to: '/profile', label: 'My Profile', icon: User },
 ];
 
 const ngoNav = [
@@ -20,6 +20,7 @@ const ngoNav = [
 
 const adminNav = [
   { to: '/admin', label: 'Analytics', icon: BarChart3 },
+  { to: '/admin/users', label: 'Manage Users', icon: Users },
 ];
 
 export default function Sidebar() {

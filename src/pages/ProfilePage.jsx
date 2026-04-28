@@ -6,7 +6,7 @@ import { useToast } from '../hooks/useToast';
 import Layout from '../components/Layout';
 import { User, MapPin, Tag, Save, Plus, X, Loader2 } from 'lucide-react';
 
-export default function VolunteerProfile() {
+export default function ProfilePage() {
   const { userProfile, refreshProfile } = useAuth();
   const { addToast } = useToast();
   const [name, setName] = useState(userProfile?.name || '');
@@ -15,6 +15,8 @@ export default function VolunteerProfile() {
   const [skills, setSkills] = useState(userProfile?.skills || []);
   const [newSkill, setNewSkill] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const isVolunteer = userProfile?.role === 'volunteer';
 
   const addSkill = () => {
     const s = newSkill.trim().toLowerCase();
@@ -29,9 +31,17 @@ export default function VolunteerProfile() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await updateDoc(doc(db, 'users', userProfile.id), {
-        name, location, availability, skills,
-      });
+      const payload = { name };
+      if (isVolunteer) {
+        payload.location = location;
+        payload.availability = availability;
+        payload.skills = skills;
+      } else {
+        // NGOs and Admins might have location, but let's allow saving location for them too
+        payload.location = location;
+      }
+      
+      await updateDoc(doc(db, 'users', userProfile.id), payload);
       await refreshProfile();
       addToast('Profile updated!', 'success');
     } catch (e) {
@@ -46,18 +56,19 @@ export default function VolunteerProfile() {
       <div className="max-w-xl">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-white">My Profile</h1>
-          <p className="text-white/40 mt-1">Update your details and skills</p>
+          <p className="text-white/40 mt-1">Update your details</p>
         </div>
 
         <div className="bg-gray-900 border border-white/8 rounded-2xl p-6 space-y-6">
           {/* Avatar */}
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
-              <span className="text-2xl font-bold text-emerald-400">{name[0]?.toUpperCase()}</span>
+              <span className="text-2xl font-bold text-emerald-400">{name[0]?.toUpperCase() || '?'}</span>
             </div>
             <div>
               <p className="font-semibold text-white">{userProfile?.name}</p>
               <p className="text-sm text-white/40">{userProfile?.email}</p>
+              <p className="text-xs text-emerald-400 capitalize mt-1">{userProfile?.role}</p>
             </div>
           </div>
 
@@ -85,55 +96,60 @@ export default function VolunteerProfile() {
             </div>
           </div>
 
-          {/* Availability */}
-          <div>
-            <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Availability</label>
-            <div className="flex gap-3">
-              {[true, false].map(val => (
-                <button
-                  key={String(val)}
-                  onClick={() => setAvailability(val)}
-                  className={`flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all
-                    ${availability === val
-                      ? val ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400' : 'border-red-500 bg-red-500/10 text-red-400'
-                      : 'border-white/10 text-white/30 hover:border-white/20'
-                    }`}
-                >
-                  {val ? '✓ Available' : '✗ Unavailable'}
-                </button>
-              ))}
-            </div>
-          </div>
+          {/* Volunteer specific fields */}
+          {isVolunteer && (
+            <>
+              {/* Availability */}
+              <div>
+                <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Availability</label>
+                <div className="flex gap-3">
+                  {[true, false].map(val => (
+                    <button
+                      key={String(val)}
+                      onClick={() => setAvailability(val)}
+                      className={`flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all
+                        ${availability === val
+                          ? val ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400' : 'border-red-500 bg-red-500/10 text-red-400'
+                          : 'border-white/10 text-white/30 hover:border-white/20'
+                        }`}
+                    >
+                      {val ? '✓ Available' : '✗ Unavailable'}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Skills */}
-          <div>
-            <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Skills</label>
-            <div className="flex flex-wrap gap-2 mb-3">
-              {skills.map(s => (
-                <span key={s} className="flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-sm text-emerald-400">
-                  {s}
-                  <button onClick={() => removeSkill(s)} className="hover:text-red-400 transition-colors">
-                    <X size={12} />
+              {/* Skills */}
+              <div>
+                <label className="block text-xs font-medium text-white/50 mb-2 uppercase tracking-wider">Skills</label>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {skills.map(s => (
+                    <span key={s} className="flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-sm text-emerald-400">
+                      {s}
+                      <button onClick={() => removeSkill(s)} className="hover:text-red-400 transition-colors">
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={newSkill}
+                    onChange={e => setNewSkill(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && addSkill()}
+                    placeholder="Add a skill..."
+                    className="flex-1 px-4 py-2 bg-gray-950 border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                  />
+                  <button
+                    onClick={addSkill}
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all"
+                  >
+                    <Plus size={16} />
                   </button>
-                </span>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <input
-                value={newSkill}
-                onChange={e => setNewSkill(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && addSkill()}
-                placeholder="Add a skill..."
-                className="flex-1 px-4 py-2 bg-gray-950 border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500 transition-colors"
-              />
-              <button
-                onClick={addSkill}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all"
-              >
-                <Plus size={16} />
-              </button>
-            </div>
-          </div>
+                </div>
+              </div>
+            </>
+          )}
 
           <button
             onClick={handleSave}

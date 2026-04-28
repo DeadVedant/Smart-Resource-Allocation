@@ -198,7 +198,7 @@ export default function NgoDashboard() {
           { label: 'Total Tasks', value: stats.total, color: 'text-white' },
           { label: 'Open', value: stats.open, color: 'text-emerald-400' },
           { label: 'In Progress', value: stats.assigned, color: 'text-blue-400' },
-          { label: 'Completed', value: stats.completed, color: 'text-gray-400' },
+          { label: 'Tasks Completed', value: stats.completed, color: 'text-gray-400' },
         ].map((stat) => (
           <div key={stat.label} className="bg-gray-900 border border-white/8 rounded-2xl p-4">
             <div className={`text-2xl font-bold font-mono ${stat.color}`}>{stat.value}</div>
@@ -233,7 +233,7 @@ export default function NgoDashboard() {
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600/20 text-purple-400 rounded-lg text-xs hover:bg-purple-600/30 transition-all"
                   >
                     <Zap size={13} />
-                    AI Match
+                    AI Suggestions
                   </button>
                   <button onClick={() => handleEdit(task)} className="p-1.5 text-white/40 hover:text-white transition-colors ml-auto">
                     <Edit2 size={14} />

@@ -72,6 +72,12 @@ export default function AuthPage() {
         
         // Fetch the profile to ensure it exists in the new database
         let profile = await getUserProfile(cred.user);
+        
+        if (profile?.status === 'banned') {
+          await signOut(auth);
+          throw new Error('Your account has been banned by an administrator.');
+        }
+
         if (!profile) {
           // Auto-recreate missing profile
           const assumedRole = email.includes('admin') ? 'admin' : (email.includes('ngo') ? 'ngo' : 'volunteer');
