@@ -271,7 +271,7 @@ export default function AiMatchPage() {
                 >
                   <div
                     className={`absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold font-mono ${
-                      index === 0 ? 'bg-amber-500 text-black' : index === 1 ? 'bg-gray-400 text-black' : 'bg-amber-700 text-white'
+                      index === 0 ? 'bg-amber-500 text-amber-950' : index === 1 ? 'bg-gray-400 text-gray-900' : 'bg-amber-700 text-white'
                     }`}
                   >
                     #{index + 1}
