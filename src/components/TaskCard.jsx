@@ -69,7 +69,7 @@ export default function TaskCard({ task, actions, compact = false }) {
 
       {/* Actions */}
       {actions && (
-        <div className="flex gap-2 mt-3 pt-3 border-t border-white/6">
+        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/6">
           {actions}
         </div>
       )}

@@ -1,16 +1,28 @@
 # VolunteerLink - Smart Resource Allocation
 
+![VolunteerLink NGO Dashboard](assets/NGO%20Dashboard.jpeg)
+
 An AI-powered volunteer coordination prototype built with React, Firebase, Firestore, and Gemini.
 
 ## Features
 
-- Role-based auth for volunteers, NGOs, and admins
+- Role-based auth for volunteers, NGOs, and admins with automatic profile creation
 - Real-time task feeds with Firestore `onSnapshot`
 - Volunteer task browsing, applying, and completion tracking
 - NGO task creation, editing, assignment, and applicant review
+- Admin dashboard for system oversight, user management, and banning capabilities
+- Centralized cross-role profile editing and management
 - AI volunteer matching with server-side Gemini calls
-- Demo data loader with idempotent seeded records
-- Responsive card-based UI with charts and notifications
+- Demo data loader with idempotent seeded records (Admin, NGO, and Volunteer)
+- Responsive card-based UI with charts, notifications, and polished dark-mode contrast
+
+### Screenshots
+
+**Volunteer Dashboard**
+![Volunteer Dashboard](assets/Vol%20Dashboard.jpeg)
+
+**Login Page**
+![Login Page](assets/Login.jpeg)
 
 ## Tech Stack
 
@@ -85,12 +97,13 @@ This keeps the Gemini API key out of the client bundle.
 
 ## Demo Workflow
 
-1. Sign up as an NGO.
-2. Click `Load Demo Data`.
-3. Create or inspect tasks.
-4. Open AI Match on a task and generate top volunteer matches.
-5. Assign a volunteer.
-6. Sign up as a volunteer and browse or complete tasks.
+1. Sign up as an NGO or Admin.
+2. Click `Load Demo Data` (or do this from the Admin dashboard).
+3. As an Admin, explore the dashboard to view, edit, or ban user profiles.
+4. As an NGO, create or inspect tasks.
+5. Open AI Match on a task and generate top volunteer matches.
+6. Assign a volunteer.
+7. Sign up as a volunteer and browse or complete tasks.
 
 ## Notes
 
