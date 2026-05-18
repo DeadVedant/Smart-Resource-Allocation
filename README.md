@@ -1,111 +1,119 @@
-# VolunteerLink - Smart Resource Allocation
+<div align="center">
+
+# 🌟 VolunteerLink  
+### Smart Resource Allocation Platform
 
 ![VolunteerLink NGO Dashboard](assets/NGO%20Dashboard.jpeg)
 
-An AI-powered volunteer coordination prototype built with React, Firebase, Firestore, and Gemini.
+*An intelligent, AI-powered volunteer coordination prototype designed to bridge the gap between NGOs and skilled volunteers.*
 
-## Features
+[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](#)
+[![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)](#)
+[![Firebase](https://img.shields.io/badge/firebase-a08021?style=for-the-badge&logo=firebase&logoColor=ffcd34)](#)
+[![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)](#)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?style=for-the-badge&logo=google&logoColor=white)](#)
 
-- Role-based auth for volunteers, NGOs, and admins with automatic profile creation
-- Real-time task feeds with Firestore `onSnapshot`
-- Volunteer task browsing, applying, and completion tracking
-- NGO task creation, editing, assignment, and applicant review
-- Admin dashboard for system oversight, user management, and banning capabilities
-- Centralized cross-role profile editing and management
-- AI volunteer matching with server-side Gemini calls
-- Demo data loader with idempotent seeded records (Admin, NGO, and Volunteer)
-- Responsive card-based UI with charts, notifications, and polished dark-mode contrast
+</div>
 
-### Screenshots
+<br />
 
-**Volunteer Dashboard**
-![Volunteer Dashboard](assets/Vol%20Dashboard.jpeg)
+## 📖 Overview
 
-**Login Page**
-![Login Page](assets/Login.jpeg)
+**VolunteerLink** optimizes the connection between NGOs and volunteer resources using advanced AI matching algorithms. Built for scalability and real-time interaction, this platform ensures that critical social initiatives find the right talent exactly when they need it.
 
-## Tech Stack
+---
 
-- Frontend: React, Vite, React Router, Tailwind CSS, Lucide React, Recharts
-- Backend services: Firebase Auth, Firestore
-- AI: Gemini via `@google/genai`
-- Deployment: Vercel-ready static app plus serverless API route
+## ✨ Key Features
 
-## Environment Variables
+| Role | Capabilities |
+|------|--------------|
+| 🏢 **NGOs** | Create & manage tasks, assign volunteers, review applicants, and utilize AI for smart candidate matching. |
+| 🙋 **Volunteers** | Browse opportunities, track application statuses, manage profiles, and monitor personal impact metrics. |
+| 🛡️ **Admins** | Comprehensive system oversight, user management, banning capabilities, and demo data initialization. |
 
-Use either the single JSON Firebase config or the split Firebase variables.
+**Platform Highlights:**
+- ⚡ **Real-Time Data:** Live task feeds powered by Firestore `onSnapshot`.
+- 🧠 **AI-Powered Matching:** Intelligent volunteer recommendations using server-side **Google Gemini** integration.
+- 🎨 **Premium UI/UX:** Responsive, card-based interface with dynamic charts (Recharts), polished dark-mode, and smooth transitions.
+- 🔐 **Secure & Scalable:** Role-based authentication and structured database rules via Firebase.
+
+---
+
+## 📸 Interface Showcase
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><b>Volunteer Dashboard</b></td>
+      <td align="center"><b>Authentication / Login</b></td>
+    </tr>
+    <tr>
+      <td><img src="assets/Vol%20Dashboard.jpeg" alt="Volunteer Dashboard" width="400"/></td>
+      <td><img src="assets/Login.jpeg" alt="Login Page" width="400"/></td>
+    </tr>
+  </table>
+</div>
+
+---
+
+## 🛠️ Technology Stack
+
+- **Frontend:** React, Vite, React Router, Tailwind CSS, Lucide React, Recharts
+- **Backend Services:** Firebase Authentication, Cloud Firestore
+- **Artificial Intelligence:** Google Gemini (`@google/genai`)
+- **Deployment & Architecture:** Vercel serverless API routes (`/api/ai-match.js`)
+
+---
+
+## 🚀 Getting Started
+
+### 1. Environment Configuration
+
+Create a `.env` file in the root directory based on `.env.example`. You can use either a single JSON string or split variables for Firebase.
 
 ```env
+# Firebase Configuration
 VITE_FIREBASE_CONFIG={"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}
 
-# Optional split variables
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=...
-VITE_FIREBASE_PROJECT_ID=...
-VITE_FIREBASE_STORAGE_BUCKET=...
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
-
-# Server-side Gemini key
-GEMINI_API_KEY=...
+# AI Matching Configuration
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-## Local Setup
+### 2. Local Setup & Installation
 
-1. Install dependencies:
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Setup Firebase:**
+   - Enable Email/Password Authentication in your Firebase console.
+   - Create a Firestore Database.
+   - Deploy the included Firestore rules:
+     ```bash
+     firebase deploy --only firestore:rules
+     ```
+3. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
 
-```bash
-npm install
-```
+### 3. Exploring the Demo
 
-2. Create a `.env` file from `.env.example`.
+1. Sign up as an **Admin** or **NGO**.
+2. Click **`Load Demo Data`** from the Admin dashboard to seed the database with idempotent mock profiles and tasks.
+3. As an NGO, open the **AI Match** panel on a task to generate top volunteer suggestions using Gemini.
+4. As a Volunteer, browse the generated tasks and apply.
 
-3. Enable Firebase Email/Password auth.
+---
 
-4. Create a Firestore database.
+## 🔒 Security & Rules
 
-5. Deploy the Firestore rules from [firestore.rules](/d:/smart-resource-allocation/firestore.rules:1).
+The repository includes version-controlled security configurations to ensure data integrity:
+- 📜 `firestore.rules`: Defines read/write access based on user roles and authentication state.
+- ⚙️ `firebase.json`: Configuration for Firebase CLI deployments.
 
-6. Start the app:
+<br />
 
-```bash
-npm run dev
-```
-
-7. Build for production:
-
-```bash
-npm run build
-```
-
-## Firestore Rules
-
-The repo now includes checked-in rules and `firebase.json` so rules are versioned with the app:
-
-- [firestore.rules](/d:/smart-resource-allocation/firestore.rules:1)
-- [firebase.json](/d:/smart-resource-allocation/firebase.json:1)
-
-## AI Matching
-
-Gemini matching runs server-side:
-
-- Vercel production route: [api/ai-match.js](/d:/smart-resource-allocation/api/ai-match.js:1)
-- Shared matching logic: [server/aiMatch.js](/d:/smart-resource-allocation/server/aiMatch.js:1)
-- Frontend caller: [src/services/gemini.js](/d:/smart-resource-allocation/src/services/gemini.js:1)
-
-This keeps the Gemini API key out of the client bundle.
-
-## Demo Workflow
-
-1. Sign up as an NGO or Admin.
-2. Click `Load Demo Data` (or do this from the Admin dashboard).
-3. As an Admin, explore the dashboard to view, edit, or ban user profiles.
-4. As an NGO, create or inspect tasks.
-5. Open AI Match on a task and generate top volunteer matches.
-6. Assign a volunteer.
-7. Sign up as a volunteer and browse or complete tasks.
-
-## Notes
-
-- Demo volunteer records are seeded Firestore profiles for matching and UI demos.
-- Admin access still depends on a Firestore user document with `role: "admin"`.
+<div align="center">
+  <i>Developed with ❤️ for optimizing social impact.</i>
+</div>
